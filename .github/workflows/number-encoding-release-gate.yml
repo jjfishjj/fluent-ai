@@ -3,6 +3,7 @@ name: Number Encoding Release Gate
 on:
   pull_request:
     paths:
+      - 'src/pages/NumberScenarioLab*'
       - 'src/components/practice/**'
       - 'src/lib/number-**'
       - 'public/models/number-morph/**'
@@ -13,6 +14,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/pages/NumberScenarioLab*'
       - 'src/components/practice/**'
       - 'src/lib/number-**'
       - 'public/models/number-morph/**'
