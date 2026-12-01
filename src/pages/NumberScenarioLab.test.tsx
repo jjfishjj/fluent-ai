@@ -75,4 +75,18 @@ describe('NumberScenarioLab recall challenge', () => {
       expect(actualImages, title).toEqual(codes.map((code) => CODE_WORDS[Number(code)]));
     }
   });
+
+  it('lets learners focus a 3D beat, change its action, and bring the scene into the story draft', async () => {
+    renderLab();
+    fireEvent.click(screen.getByRole('button', { name: /重要親友電話/ }));
+
+    fireEvent.click(await screen.findByRole('button', { name: '選取分鏡 02 嬰兒' }));
+    expect(await screen.findByText('第 2 幕・嬰兒')).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole('button', { name: '切換 菱角 到 嬰兒 的動作，目前是推開' }));
+    expect(await screen.findByRole('button', { name: '切換 菱角 到 嬰兒 的動作，目前是抱起' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '帶入故事編輯器' }));
+    expect((screen.getByLabelText('我的聯想故事') as HTMLTextAreaElement).value).toContain('菱角抱起嬰兒');
+  });
 });

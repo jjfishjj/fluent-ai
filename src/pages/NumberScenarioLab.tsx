@@ -15,6 +15,7 @@ import {
   WandSparkles,
 } from 'lucide-react';
 import { chunkNumber, CODE_WORDS } from '@/lib/number-codebook';
+import NumberScenario3DStage from '@/components/practice/NumberScenario3DStage';
 
 type Scenario = {
   id: string;
@@ -260,6 +261,16 @@ export default function NumberScenarioLab() {
           ))}
         </section>}
         </>}
+
+        {(category !== '自我輸入' || customScenario) && <NumberScenario3DStage
+          scenarioKey={`${scenario.id}:${scenario.sample}`}
+          title={scenario.title}
+          chunks={scenario.chunks}
+          color={scenario.color}
+          actions={scenario.actions}
+          recallMode={recallMode}
+          onUseStoryboard={(draft) => { setStory((current) => [current.trim(), draft].filter(Boolean).join('\n')); setSubmitted(false); }}
+        />}
 
         {(category !== '自我輸入' || customScenario) && <section className="mt-8 overflow-hidden rounded-[30px] border border-black/10 bg-white shadow-[0_25px_80px_-45px_rgba(15,23,42,.45)]">
           <div className="grid lg:grid-cols-[.82fr_1.18fr]">
