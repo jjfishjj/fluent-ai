@@ -28,10 +28,10 @@ import NotFound from "./pages/NotFound";
 import ShadowingLab from "./pages/ShadowingLab";
 import TrainingDemo from "./pages/TrainingDemo";
 import MnemoVerse from "./pages/MnemoVerse";
-import NumberScenarioLab from "./pages/NumberScenarioLab";
 
 // The 3D world pulls in three.js, so it is split out of the main bundle.
 const XianjingWorld = lazy(() => import("./pages/XianjingWorld"));
+const NumberScenarioLab = lazy(() => import("./pages/NumberScenarioLab"));
 
 const queryClient = new QueryClient();
 const basename = import.meta.env.BASE_URL === "/" ? undefined : import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -78,7 +78,7 @@ function AppRoutes() {
           <Route path="/talent-card-game" element={<TalentCardGame />} />
           <Route path="/talent-card-game-guide" element={<TalentCardGameGuide />} />
           <Route path="/mnemoverse" element={<MnemoVerse />} />
-          <Route path="/practice/number-scenario-lab" element={<NumberScenarioLab />} />
+          <Route path="/practice/number-scenario-lab" element={<Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#f4f2ed] text-sm font-bold text-slate-500">正在載入數字情境實驗室…</div>}><NumberScenarioLab /></Suspense>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
