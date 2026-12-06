@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import NumberScenarioLab from '@/pages/NumberScenarioLab';
 import { CODE_WORDS } from '@/lib/number-codebook';
@@ -7,6 +7,7 @@ import { CODE_WORDS } from '@/lib/number-codebook';
 afterEach(cleanup);
 
 function renderLab() {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   return render(
     <MemoryRouter>
       <NumberScenarioLab />
@@ -15,6 +16,25 @@ function renderLab() {
 }
 
 describe('NumberScenarioLab recall challenge', () => {
+  it('opens only the selected scenario and returns to the scenario list to switch practice', () => {
+    renderLab();
+
+    expect(screen.queryByLabelText('目前專注情境')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('我的聯想故事')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /重要親友電話/ }));
+    expect(screen.getByLabelText('目前專注情境')).toHaveTextContent('重要親友電話');
+    expect(screen.queryByRole('button', { name: /電子鎖／門禁密碼/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId('scenario-number')).toHaveTextContent('0912-345-678');
+    fireEvent.change(screen.getByLabelText('我的聯想故事'), { target: { value: '第一個情境的故事' } });
+
+    fireEvent.click(screen.getByRole('button', { name: '返回情境列表' }));
+    expect(screen.queryByLabelText('目前專注情境')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /電子鎖／門禁密碼/ }));
+    expect(screen.getByLabelText('目前專注情境')).toHaveTextContent('電子鎖／門禁密碼');
+    expect(screen.getByTestId('scenario-number')).toHaveTextContent('882019');
+    expect(screen.getByLabelText('我的聯想故事')).toHaveValue('');
+  });
+
   it('hides the number clues, reports a wrong attempt, then accepts the correct answer', () => {
     renderLab();
 
@@ -73,6 +93,7 @@ describe('NumberScenarioLab recall challenge', () => {
       const actualImages = screen.getAllByTestId('scenario-image').map((node) => node.textContent);
       expect(actualCodes, title).toEqual([...codes]);
       expect(actualImages, title).toEqual(codes.map((code) => CODE_WORDS[Number(code)]));
+      fireEvent.click(screen.getByRole('button', { name: '返回情境列表' }));
     }
   });
 
