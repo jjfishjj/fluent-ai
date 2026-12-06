@@ -151,6 +151,7 @@ function buildCustomScenario(title: string, rawDigits: string, context: string):
 
 export default function NumberScenarioLab() {
   const [category, setCategory] = useState('全部');
+  const [focused, setFocused] = useState(false);
   const filtered = useMemo(() => category === '全部' ? scenarios : scenarios.filter((item) => item.category === category), [category]);
   const [scenarioId, setScenarioId] = useState(scenarios[0].id);
   const [story, setStory] = useState('');
@@ -171,6 +172,8 @@ export default function NumberScenarioLab() {
   const chooseScenario = (id: string) => {
     setScenarioId(id); setRandomizedScenario(null); setStory(''); setRevealed(false); setSubmitted(false);
     setRecallMode(false); setRecallAnswer(''); setRecallFeedback(null);
+    setFocused(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const submit = (event: FormEvent) => {
@@ -222,27 +225,27 @@ export default function NumberScenarioLab() {
     <div className="min-h-screen bg-[#f4f2ed] pb-24 text-[#1d2523]">
       <header className="border-b border-black/10 bg-[#f4f2ed]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8">
-          <Link to="/practice" className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-slate-950"><ArrowLeft className="h-4 w-4" />返回訓練場</Link>
+          {focused ? <button type="button" onClick={() => { setFocused(false); setRecallMode(false); window.scrollTo({ top: 0, behavior: 'instant' }); }} className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-slate-950"><ArrowLeft className="h-4 w-4" />返回情境列表</button> : <Link to="/practice" className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-slate-950"><ArrowLeft className="h-4 w-4" />返回訓練場</Link>}
           <div className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-black tracking-[.16em]">SCENE CODE LAB</div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-12">
-        <section className="grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:items-end">
+        {!focused && <section className="grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:items-end">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-[#d9ff73] px-3 py-1.5 text-xs font-black"><Sparkles className="h-4 w-4" />數字不是答案，是故事的分鏡</div>
             <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">把生活中的數字，<br />拍成忘不掉的腦內電影。</h1>
           </div>
           <p className="max-w-xl text-sm font-medium leading-7 text-slate-600 md:text-base">從真實情境選題，或輸入自己要記憶的數字。系統會自動切成兩碼圖像並用動作、衝突與結果串成故事；你也可以先自行聯想，再展開參考答案。</p>
-        </section>
+        </section>}
 
-        {!recallMode && <>
+        {!focused && <>
         <div className="mt-10 flex gap-2 overflow-x-auto pb-2" aria-label="情境分類">
           {categoryOptions.map((item) => <button key={item} onClick={() => setCategory(item)} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-black transition ${category === item ? 'border-[#17211f] bg-[#17211f] text-white' : item === '自我輸入' ? 'border-lime-300 bg-[#efffc1] hover:border-lime-500' : 'border-black/10 bg-white hover:border-black/30'}`}>{item === '自我輸入' ? '＋ 自我輸入' : item}</button>)}
         </div>
 
         {category === '自我輸入' && <form onSubmit={generateCustom} className="mt-4 rounded-[26px] border border-black/10 bg-white p-5 shadow-sm md:p-7">
-          <div className="flex items-start gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#d9ff73]"><UserRoundPen className="h-5 w-5" /></div><div><h2 className="text-xl font-black">建立自己的記憶任務</h2><p className="mt-1 text-sm leading-6 text-slate-500">輸入需要記住的數字，系統會使用目前的 00–99 轉碼資料庫自動分段、配圖並產生三套故事。</p></div></div>
+          <div className="flex items-start gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#d9ff73]"><UserRoundPen className="h-5 w-5" /></div><div><h2 className="text-xl font-black">建立自己的記憶任務</h2><p className="mt-1 text-sm leading-6 text-slate-500">輸入需要記住的數字，系統會使用目前的 00–99 轉碼資料庫自動分段、配圖並產生三套故事。請避免輸入真實密碼、卡號等敏感資訊。</p></div></div>
           <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1fr_1.2fr]">
             <label className="text-sm font-black">要記憶的東西<input value={customTitle} onChange={(event) => setCustomTitle(event.target.value)} className="mt-2 h-12 w-full rounded-xl border-2 border-slate-200 bg-[#fbfbf8] px-4 font-medium outline-none focus:border-[#17211f]" placeholder="例如：媽媽的電話" /></label>
             <label className="text-sm font-black">數字<input value={customDigits} onChange={(event) => setCustomDigits(event.target.value)} inputMode="numeric" className="mt-2 h-12 w-full rounded-xl border-2 border-slate-200 bg-[#fbfbf8] px-4 font-mono font-bold outline-none focus:border-[#17211f]" placeholder="例如：0912-345-678" /></label>
@@ -254,25 +257,28 @@ export default function NumberScenarioLab() {
 
         {category !== '自我輸入' && <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => (
-            <button key={item.id} onClick={() => chooseScenario(item.id)} className={`group rounded-[22px] border p-5 text-left transition ${scenario.id === item.id ? 'border-[#17211f] bg-[#17211f] text-white shadow-xl' : 'border-black/10 bg-white hover:-translate-y-1 hover:border-black/30'}`}>
-              <div className="flex items-start justify-between"><span className="text-3xl">{item.emoji}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-black ${scenario.id === item.id ? 'bg-white/10' : 'bg-slate-100 text-slate-600'}`}>{item.category}</span></div>
-              <h2 className="mt-5 text-lg font-black">{item.title}</h2><p className={`mt-2 text-xs leading-5 ${scenario.id === item.id ? 'text-slate-300' : 'text-slate-500'}`}>{item.digits} · {item.format}</p>
+            <button key={item.id} onClick={() => chooseScenario(item.id)} className="group rounded-[22px] border border-black/10 bg-white p-5 text-left transition hover:-translate-y-1 hover:border-[#17211f]/40 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17211f]">
+              <div className="flex items-start justify-between"><span className="text-3xl">{item.emoji}</span><span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-600">{item.category}</span></div>
+              <h2 className="mt-5 text-lg font-black">{item.title}</h2><p className="mt-2 text-xs leading-5 text-slate-500">{item.digits} · {item.format}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-black text-emerald-800">進入專注練習 <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></span>
             </button>
           ))}
         </section>}
         </>}
 
-        {(category !== '自我輸入' || customScenario) && <NumberScenario3DStage
-          scenarioKey={`${scenario.id}:${scenario.sample}`}
-          title={scenario.title}
-          chunks={scenario.chunks}
-          color={scenario.color}
-          actions={scenario.actions}
-          recallMode={recallMode}
-          onUseStoryboard={(draft) => { setStory((current) => [current.trim(), draft].filter(Boolean).join('\n')); setSubmitted(false); }}
-        />}
+        {focused && <section aria-label="目前專注情境" className="rounded-[26px] border border-[#dce5c8] bg-[#eaf3d9] p-5 md:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-black text-emerald-800"><span className="rounded-full bg-[#d9ff73] px-3 py-1.5">專注練習中</span><span>{scenario.category} · {scenario.digits}</span></div>
+              <h1 className="mt-4 text-3xl font-black tracking-tight md:text-4xl">{scenario.emoji} {scenario.title}</h1>
+              <p className="mt-2 text-sm leading-6 text-slate-600">只練習這個情境：把數字轉成圖像，再串成故事，最後遮住提示挑戰回想。</p>
+            </div>
+            <button type="button" onClick={() => { setFocused(false); setRecallMode(false); window.scrollTo({ top: 0, behavior: 'instant' }); }} className="inline-flex items-center gap-2 rounded-full border border-[#17211f]/15 bg-white px-4 py-2.5 text-xs font-black hover:border-[#17211f]">切換其他情境 <ArrowRight className="h-4 w-4" /></button>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold text-slate-600"><span className="rounded-full bg-white/75 px-3 py-2">01 數字轉圖像</span><span className="rounded-full bg-white/75 px-3 py-2">02 串成故事</span><span className="rounded-full bg-white/75 px-3 py-2">03 遮蔽回想</span></div>
+        </section>}
 
-        {(category !== '自我輸入' || customScenario) && <section className="mt-8 overflow-hidden rounded-[30px] border border-black/10 bg-white shadow-[0_25px_80px_-45px_rgba(15,23,42,.45)]">
+        {focused && <section className="mt-6 overflow-hidden rounded-[30px] border border-black/10 bg-white shadow-[0_25px_80px_-45px_rgba(15,23,42,.45)]">
           <div className="grid lg:grid-cols-[.82fr_1.18fr]">
             <aside className="relative overflow-hidden bg-[#17211f] p-6 text-white md:p-8">
               <div className="absolute right-[-20%] top-[-10%] h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ backgroundColor: scenario.color }} />
@@ -334,7 +340,7 @@ export default function NumberScenarioLab() {
                 <div><div className="text-xs font-black tracking-[.18em] text-slate-400">STORY STUDIO</div><h3 className="mt-2 text-2xl font-black">寫下你看見的情境</h3></div>
                 {scenario.id !== 'custom' && <button type="button" onClick={randomScenario} className="inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-black hover:bg-slate-50"><Shuffle className="h-4 w-4" />換一組亂數</button>}
               </div>
-              <p className="mt-3 text-sm leading-6 text-slate-500">不用挑選動詞。請先自由想像；參考答案會依圖像關係，自動加入連續動作與因果。</p>
+              <p className="mt-3 text-sm leading-6 text-slate-500">先依左側圖像自由想像並寫成故事，也可以到下方使用 3D 分鏡組合動作。參考答案會自動加入連續動作與因果。</p>
               <label htmlFor="memory-story" className="mt-6 block text-sm font-black">我的聯想故事</label>
               <textarea id="memory-story" value={story} onChange={(event) => { setStory(event.target.value); setSubmitted(false); }} rows={7} className="mt-2 w-full resize-none rounded-2xl border-2 border-slate-200 bg-[#fbfbf8] p-4 text-base font-medium leading-7 outline-none transition placeholder:text-slate-400 focus:border-[#17211f]" placeholder={`例如：${scenario.chunks[0].image}突然遇見下一個圖像……`} />
               <div className="mt-3 flex justify-end text-xs text-slate-400">{story.trim().length} 字</div>
@@ -354,9 +360,19 @@ export default function NumberScenarioLab() {
           </div>
         </section>}
 
-        <section className="mt-8 grid gap-4 md:grid-cols-3">
+        {focused && <NumberScenario3DStage
+          scenarioKey={`${scenario.id}:${scenario.sample}`}
+          title={scenario.title}
+          chunks={scenario.chunks}
+          color={scenario.color}
+          actions={scenario.actions}
+          recallMode={recallMode}
+          onUseStoryboard={(draft) => { setStory((current) => [current.trim(), draft].filter(Boolean).join('\n')); setSubmitted(false); }}
+        />}
+
+        {!focused && <section className="mt-8 grid gap-4 md:grid-cols-3">
           {[['01', '圖像登場', '先讓每一組兩碼都有明確角色或物件。'], ['02', '動作相撞', '用追逐、吞下、爆開等多個動詞建立因果。'], ['03', '遮住反推', '閉眼重播故事，依序把圖像還原成原始數字。']].map(([number, title, copy]) => <div key={number} className="rounded-2xl border border-black/10 bg-white p-5"><div className="font-mono text-xs font-black text-slate-400">{number}</div><div className="mt-3 font-black">{title}</div><p className="mt-2 text-sm leading-6 text-slate-500">{copy}</p></div>)}
-        </section>
+        </section>}
       </main>
     </div>
   );
